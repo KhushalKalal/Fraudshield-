@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🛡️ Fraud Detection Dashboard</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        body { 
+            background: #f0f2f5; 
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header { 
+            background: linear-gradient(135deg, #1e3c72, #2a5298); 
+            color: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+
+        #connectionStatus {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Quick Actions Bar */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-refresh { background: #1e3c72; }
+        .btn-export { background: #2e7d32; }
+        .btn-print { background: #f57c00; }
+        .btn-date { background: #9c27b0; }
+        .btn-summary { background: #c62828; }
+        .btn-pdf { background: #dc3545; }
+
+        /* Stats Grid */
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-label { 
+            color: #666; 
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value { 
+            font-size: 28px; 
+            font-weight: bold; 
+            color: #1e3c72; 
+        }
+
+        /* Risk Meter */
+        .risk-meter-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .risk-meter-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .risk-meter-title h3 {
+            color: #333;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .risk-meter {
+            height: 24px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .risk-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2e7d32, #f57c00, #c62828);
+            transition: width 0.5s ease;
+            border-radius: 12px;
+        }
+
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Today's Activity */
+        .today-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .today-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .today-header h3 {
+            color: #333;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-date {
+            background: #f0f2f5;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .today-stats { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+        }
+
+        .today-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .today-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .today-label {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Search Box */
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 2px rgba(30,60,114,0.1);
+        }
+
+        /* Transactions Section */
+        .transactions-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .transactions-header h3 {
+            color: #333;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-badge {
+            background: #1e3c72;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .transaction-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 15px; 
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .transaction-row:hover {
+            background: #f8f9fa;
+        }
+
+        .transaction-row:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .transaction-icon.safe {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .transaction-icon.fraud {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .transaction-details h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .transaction-details p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .transaction-amount {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .risk-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .risk-badge.low { background: #e8f5e8; color: #2e7d32; }
+        .risk-badge.medium { background: #fff3e0; color: #f57c00; }
+        .risk-badge.high { background: #ffebee; color: #c62828; }
+        .risk-badge.critical { background: #b71c1c; color: white; }
+
+        /* Status Bar */
+        .status-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .refresh-link {
+            margin-left: auto;
+            cursor: pointer;
+            color: #1e3c72;
+            font-size: 0.85rem;
+        }
+
+        .refresh-link:hover {
+            text-decoration: underline;
+        }
+
+        /* PDF Upload Area */
+        .upload-area {
+            border: 3px dashed #1e3c72;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #e8f4f8;
+            border-color: #2a5298;
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h3 {
+            color: #1e3c72;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding-top: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.primary {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .modal-btn.primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .modal-btn.secondary {
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        .modal-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* PDF Results */
+        .pdf-transaction-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .pdf-transaction-item:hover {
+            background: #f8f9fa;
+        }
+
+        .pdf-transaction-item.fraud {
+            border-left: 4px solid #c62828;
+        }
+
+        .pdf-transaction-item.safe {
+            border-left: 4px solid #2e7d32;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3c72;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.success { border-left: 4px solid #2e7d32; }
+        .toast.error { border-left: 4px solid #c62828; }
+        .toast.info { border-left: 4px solid #1e3c72; }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Error State */
+        .error-message {
+            color: #c62828;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-bar {
+                justify-content: center;
+            }
+            
+            .transaction-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .transaction-amount {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-shield-alt"></i>
+                FraudShield India
+            </h1>
+            <div id="connectionStatus">
+                <i class="fas fa-circle" style="color: #28a745; font-size: 10px;"></i>
+                Connecting...
+            </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="action-bar">
+            <button onclick="refreshData()" class="action-btn btn-refresh">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button onclick="exportToCSV()" class="action-btn btn-export">
+                <i class="fas fa-download"></i> Export CSV
+            </button>
+            <button onclick="printTransactions()" class="action-btn btn-print">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <button onclick="showDatePicker()" class="action-btn btn-date">
+                <i class="fas fa-calendar-alt"></i> Select Date
+            </button>
+            <button onclick="showSummary()" class="action-btn btn-summary">
+                <i class="fas fa-chart-pie"></i> Summary
+            </button>
+            <button onclick="openPDFUpload()" class="action-btn btn-pdf">
+                <i class="fas fa-file-pdf"></i> Upload PDF
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-value" id="totalTxns">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Fraud Detected</div>
+                <div class="stat-value" id="fraudCount">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Fraud Rate</div>
+                <div class="stat-value" id="fraudRate">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Cards</div>
+                <div class="stat-value" id="activeCards">-</div>
+            </div>
+        </div>
+
+        <!-- Risk Meter -->
+        <div class="risk-meter-container">
+            <div class="risk-meter-title">
+                <h3>
+                    <i class="fas fa-chart-line" style="color: #1e3c72;"></i>
+                    Current Risk Level
+                </h3>
+                <span class="filter-badge" id="riskPercentage">0%</span>
+            </div>
+            <div class="risk-meter">
+                <div class="risk-meter-fill" id="riskMeter"></div>
+            </div>
+            <div class="risk-labels">
+                <span>Low Risk</span>
+                <span>Medium Risk</span>
+                <span>High Risk</span>
+            </div>
+        </div>
+
+        <!-- Today's Activity -->
+        <div class="today-card">
+            <div class="today-header">
+                <h3>
+                    <i class="fas fa-calendar-day" style="color: #1e3c72;"></i>
+                    Today's Activity
+                </h3>
+                <span class="today-date" id="todayDate"></span>
+            </div>
+            <div class="today-stats">
+                <div class="today-item">
+                    <div class="today-value" id="todayTxns">-</div>
+                    <div class="today-label">Transactions</div>
+                </div>
+                <div class="today-item">
+                    <div class="today-value" id="todayFraud">-</div>
+                    <div class="today-label">Fraud</div>
+                </div>
+                <div class="today-item">
+                    <div class="today-value" id="todayAmount">-</div>
+                    <div class="today-label">Amount</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search transactions by merchant, location or amount...">
+        </div>
+
+        <!-- Transactions Section -->
+        <div class="transactions-card">
+            <div class="transactions-header">
+                <h3>
+                    <i class="fas fa-list" style="color: #1e3c72;"></i>
+                    Recent Transactions
+                </h3>
+                <span class="filter-badge" id="transactionCount">0</span>
+            </div>
+            <div id="transactionsList">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    Loading transactions...
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="status-indicator"></span>
+            <span>Connected • Last updated: <span id="lastUpdated">Just now</span></span>
+            <span class="refresh-link" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </span>
+        </div>
+    </div>
+
+    <!-- Transaction Details Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-receipt"></i>
+                    Transaction Details
+                </h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <!-- Content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closeModal()">Close</button>
+                <button class="modal-btn primary" onclick="reportTransaction()">Report Issue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Upload Modal -->
+    <div id="pdfModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-file-pdf"></i>
+                    Upload Transaction PDF
+                </h3>
+                <button class="close-btn" onclick="closePDFModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area" id="pdfUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop PDF Here</h3>
+                    <p>or click to select file</p>
+                    <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;">
+                </div>
+                
+                <div id="pdfFileInfo" style="display: none; padding: 15px; background: #e8f5e8; border-radius: 8px; margin-bottom: 20px;">
+                    <strong>Selected file:</strong> <span id="pdfFileName"></span><br>
+                    <small id="pdfFileSize"></small>
+                </div>
+                
+                <div id="pdfProgressBar" class="progress-bar" style="display: none;">
+                    <div id="pdfProgressFill" class="progress-fill"></div>
+                </div>
+                
+                <div id="pdfError" class="error-message" style="display: none;"></div>
+                
+                <div id="pdfResults" style="display: none;">
+                    <h4>Analysis Results</h4>
+                    <div id="pdfSummary" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;"></div>
+                    <div id="pdfTransactions" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closePDFModal()">Close</button>
+                <button class="modal-btn primary" id="analyzePdfBtn" onclick="analyzePDF()" disabled>
+                    <i class="fas fa-search"></i> Analyze PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_BASE = 'http://localhost:8001/api/v1';
+        const USER_ID = 'USER_TEST_002';
+        
+        // ==================== GLOBAL VARIABLES ====================
+        let allTransactions = [];
+        let currentFilter = 'all';
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Dashboard initializing...');
+            setTodayDate();
+            loadData();
+            
+            // Refresh every 30 seconds
+            setInterval(loadData, 30000);
+            
+            // Initialize PDF upload handlers
+            initPDFUpload();
+        });
+
+        // ==================== PDF UPLOAD FUNCTIONS ====================
+        function initPDFUpload() {
+            const uploadArea = document.getElementById('pdfUploadArea');
+            const fileInput = document.getElementById('pdfFileInput');
+            
+            if (uploadArea) {
+                uploadArea.addEventListener('click', () => {
+                    fileInput.click();
+                });
+                
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.background = '#e8f4f8';
+                });
+                
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.style.background = '#f8f9fa';
+                });
+                
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.background = '#f8f9fa';
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type === 'application/pdf') {
+                        handlePDFFile(file);
+                    } else {
+                        showPDFError('Please drop a PDF file');
+                    }
+                });
+            }
+            
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files[0]) {
+                        handlePDFFile(e.target.files[0]);
+                    }
+                });
+            }
+        }
+
+        function openPDFUpload() {
+            document.getElementById('pdfModal').style.display = 'block';
+            resetPDFUpload();
+        }
+
+        function closePDFModal() {
+            document.getElementById('pdfModal').style.display = 'none';
+            resetPDFUpload();
+        }
+
+        function resetPDFUpload() {
+            document.getElementById('pdfFileInfo').style.display = 'none';
+            document.getElementById('pdfProgressBar').style.display = 'none';
+            document.getElementById('pdfError').style.display = 'none';
+            document.getElementById('pdfResults').style.display = 'none';
+            document.getElementById('analyzePdfBtn').disabled = true;
+            document.getElementById('pdfFileInput').value = '';
+            window.selectedPDFFile = null;
+        }
+
+        function handlePDFFile(file) {
+            document.getElementById('pdfFileName').textContent = file.name;
+            document.getElementById('pdfFileSize').textContent = `${(file.size / 1024).toFixed(2)} KB`;
+            document.getElementById('pdfFileInfo').style.display = 'block';
+            document.getElementById('analyzePdfBtn').disabled = false;
+            window.selectedPDFFile = file;
+        }
+
+        function showPDFError(message) {
+            const errorDiv = document.getElementById('pdfError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+       async function analyzePDF() {
+    if (!window.selectedPDFFile) return;
+    
+    // Show progress
+    document.getElementById('pdfProgressBar').style.display = 'block';
+    document.getElementById('pdfProgressFill').style.width = '30%';
+    document.getElementById('analyzePdfBtn').disabled = true;
+    document.getElementById('pdfResults').style.display = 'none';
+    
+    const formData = new FormData();
+    formData.append('file', window.selectedPDFFile);
+    formData.append('user_id', USER_ID);
+    
+    try {
+        // Check API health first
+        const healthCheck = await fetch('http://localhost:8001/health');
+        if (!healthCheck.ok) {
+            throw new Error('API server is not responding');
+        }
+        
+        document.getElementById('pdfProgressFill').style.width = '50%';
+        
+        // Analyze PDF - MAKE SURE THIS URL IS CORRECT
+        const response = await fetch('http://localhost:8001/api/v1/pdf/analyze', {
+            method: 'POST',
+            body: formData,
+            mode: 'cors',  // Add this
+            credentials: 'omit'  // Add this
+        });
+        
+        document.getElementById('pdfProgressFill').style.width = '80%';
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.detail || `HTTP error ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        document.getElementById('pdfProgressFill').style.width = '100%';
+        
+        // Display results
+        displayPDFResults(data);
+        
+    } catch (error) {
+        showPDFError('Error: ' + error.message);
+        console.error('PDF upload error:', error);
+    } finally {
+        setTimeout(() => {
+            document.getElementById('pdfProgressBar').style.display = 'none';
+            document.getElementById('pdfProgressFill').style.width = '0%';
+            document.getElementById('analyzePdfBtn').disabled = false;
+        }, 500);
+    }
+}
+        function displayPDFResults(data) {
+            if (!data.success) {
+                showPDFError(data.message || 'Analysis failed');
+                return;
+            }
+            
+            document.getElementById('pdfResults').style.display = 'block';
+            
+            // Summary HTML
+            const summaryHtml = `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #1e3c72;">${data.summary.total_transactions}</div>
+                        <div style="font-size: 12px; color: #666;">Total Transactions</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: ${data.summary.fraud_detected > 0 ? '#c62828' : '#2e7d32'};">${data.summary.fraud_detected}</div>
+                        <div style="font-size: 12px; color: #666;">Fraud Detected</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #1e3c72;">₹${data.summary.total_amount.toLocaleString()}</div>
+                        <div style="font-size: 12px; color: #666;">Total Amount</div>
+                    </div>
+                </div>
+                <p style="margin-top: 10px; text-align: center; font-weight: bold;">Fraud Rate: ${data.summary.fraud_rate.toFixed(2)}%</p>
+            `;
+            
+            document.getElementById('pdfSummary').innerHTML = summaryHtml;
+            
+            // Transactions list
+            let txnHtml = '<div style="margin-top: 15px;">';
+            data.detailed_results.forEach(item => {
+                const txn = item.transaction;
+                const analysis = item.analysis;
+                
+                if (!analysis) return;
+                
+                const fraudClass = analysis.is_fraud ? 'fraud' : 'safe';
+                const riskClass = analysis.risk_level ? analysis.risk_level.toLowerCase() : 'unknown';
+                const riskColor = riskClass === 'high' || riskClass === 'critical' ? '#c62828' : 
+                                 riskClass === 'medium' ? '#f57c00' : '#2e7d32';
+                
+                txnHtml += `
+                    <div class="pdf-transaction-item ${fraudClass}" onclick='alert("Merchant: ${txn.merchant_name || 'Unknown'}\\nAmount: ₹${(txn.amount || 0).toLocaleString()}\\nRisk: ${analysis.risk_level || 'UNKNOWN'}\\nExplanation: ${analysis.explanation || 'No explanation'}")'>
+                        <div style="display: flex; justify-content: space-between;">
+                            <div>
+                                <strong>${txn.merchant_name || 'Unknown'}</strong><br>
+                                <small>${txn.timestamp ? new Date(txn.timestamp).toLocaleString() : 'Unknown date'}</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <strong style="color: #1e3c72;">₹${(txn.amount || 0).toLocaleString()}</strong><br>
+                                <span style="color: ${riskColor}; font-size: 12px; font-weight: bold;">${analysis.risk_level || 'UNKNOWN'}</span>
+                            </div>
+                        </div>
+                        ${analysis.explanation ? `<p style="color: #666; font-size: 12px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed #eee;">${analysis.explanation}</p>` : ''}
+                    </div>
+                `;
+            });
+            txnHtml += '</div>';
+            
+            document.getElementById('pdfTransactions').innerHTML = txnHtml;
+        }
+
+        // ==================== DATA LOADING ====================
+        async function loadData() {
+            try {
+                updateConnectionStatus('🔄 Loading data...', '#f57c00');
+                
+                // Load stats
+                const statsRes = await fetch(`${API_BASE}/dashboard/stats/${USER_ID}`);
+                if (!statsRes.ok) throw new Error(`Stats error: ${statsRes.status}`);
+                const statsData = await statsRes.json();
+                
+                // Update stats
+                updateStats(statsData);
+                
+                // Load transactions
+                const txnRes = await fetch(`${API_BASE}/dashboard/transactions/recent/${USER_ID}?limit=20`);
+                if (!txnRes.ok) throw new Error(`Transactions error: ${txnRes.status}`);
+                const txnData = await txnRes.json();
+                
+                allTransactions = txnData.transactions || [];
+                displayTransactions(allTransactions);
+                updateRiskMeter(allTransactions);
+                
+                updateConnectionStatus('✅ Connected - Live', '#28a745');
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+                
+            } catch (error) {
+                console.error('Error:', error);
+                handleConnectionError();
+            }
+        }
+
+        function refreshData() {
+            showToast('🔄 Refreshing data...', 'info');
+            loadData();
+        }
+
+        // ==================== STATS UPDATE ====================
+        function updateStats(statsData) {
+            const summary = statsData.summary || {};
+            
+            document.getElementById('totalTxns').textContent = (summary.total_transactions || 0).toLocaleString();
+            document.getElementById('fraudCount').textContent = (summary.fraud_transactions || 0).toLocaleString();
+            
+            const total = summary.total_transactions || 0;
+            const fraud = summary.fraud_transactions || 0;
+            const rate = total > 0 ? ((fraud / total) * 100).toFixed(1) : 0;
+            document.getElementById('fraudRate').textContent = rate + '%';
+            document.getElementById('activeCards').textContent = summary.active_cards || 0;
+            
+            // Today's data
+            const daily = statsData.daily_stats || {};
+            const today = new Date().toISOString().split('T')[0];
+            const todayData = daily[today] || { total: 0, fraud: 0, amount: 0 };
+            
+            document.getElementById('todayTxns').textContent = todayData.total;
+            document.getElementById('todayFraud').textContent = todayData.fraud;
+            document.getElementById('todayAmount').textContent = '₹' + (todayData.amount || 0).toLocaleString();
+            document.getElementById('transactionCount').textContent = allTransactions.length + ' transactions';
+        }
+
+        // ==================== TRANSACTIONS DISPLAY ====================
+        function displayTransactions(transactions) {
+            const list = document.getElementById('transactionsList');
+            
+            if (!transactions || transactions.length === 0) {
+                list.innerHTML = '<div class="loading">No transactions found</div>';
+                return;
+            }
+
+            list.innerHTML = transactions.map(t => `
+                <div class="transaction-row" onclick='showTransactionDetails(${JSON.stringify(t).replace(/'/g, "\\'")})'>
+                    <div class="transaction-info">
+                        <div class="transaction-icon ${t.is_fraud ? 'fraud' : 'safe'}">
+                            <i class="fas ${t.is_fraud ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <h4>${t.merchant || 'Unknown'}</h4>
+                            <p>
+                                <i class="fas fa-map-marker-alt" style="font-size: 10px;"></i> ${t.city || 'Unknown'} • 
+                                <i class="fas fa-clock" style="font-size: 10px;"></i> ${formatTime(t.date)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">
+                        ₹${(t.amount || 0).toLocaleString()}
+                        <span class="risk-badge ${getRiskClass(t.risk)}">${t.risk || 'LOW'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== RISK METER ====================
+        function updateRiskMeter(transactions) {
+            if (!transactions || transactions.length === 0) return;
+            
+            const fraudCount = transactions.filter(t => t.is_fraud).length;
+            const riskPercent = Math.min((fraudCount / transactions.length) * 100, 100);
+            
+            document.getElementById('riskMeter').style.width = riskPercent + '%';
+            document.getElementById('riskPercentage').textContent = riskPercent.toFixed(1) + '%';
+        }
+
+        // ==================== SEARCH FUNCTIONALITY ====================
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (!searchTerm) {
+                displayTransactions(allTransactions);
+                return;
+            }
+            
+            const filtered = allTransactions.filter(t => 
+                (t.merchant || '').toLowerCase().includes(searchTerm) ||
+                (t.city || '').toLowerCase().includes(searchTerm) ||
+                (t.amount || '').toString().includes(searchTerm) ||
+                (t.risk || '').toLowerCase().includes(searchTerm)
+            );
+            
+            displayTransactions(filtered);
+        });
+
+        // ==================== MODAL FUNCTIONS ====================
+        function showTransactionDetails(txn) {
+    const modal = document.getElementById('transactionModal');
+    const content = document.getElementById('modalContent');
+    
+    // Safely get values with defaults
+    const merchant = txn.merchant || txn.merchant_name || 'Unknown';
+    const amount = txn.amount || 0;
+    const city = txn.city || txn.merchant_city || 'Unknown';
+    const state = txn.state || txn.merchant_state || '';
+    const risk = txn.risk || txn.risk_level || 'LOW';
+    const isFraud = txn.is_fraud || false;
+    const paymentMethod = txn.payment_method || 'CARD';
+    
+    const riskClass = getRiskClass(risk);
+    const riskLabel = riskClass === 'high' ? 'HIGH' : 
+                     riskClass === 'medium' ? 'MEDIUM' : 'LOW';
+    
+    content.innerHTML = `
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr><td style="padding: 8px;"><strong>Merchant:</strong></td><td style="padding: 8px;">${escapeHtml(merchant)}</td></tr>
+            <tr><td style="padding: 8px;"><strong>Amount:</strong></td><td style="padding: 8px; font-size: 18px; font-weight: bold; color: #1e3c72;">₹${amount.toLocaleString()}</td></tr>
+            <tr><td style="padding: 8px;"><strong>Location:</strong></td><td style="padding: 8px;">${escapeHtml(city)} ${escapeHtml(state)}</td></tr>
+            <tr><td style="padding: 8px;"><strong>Date & Time:</strong></td><td style="padding: 8px;">${formatDate(txn.date || txn.timestamp)}</td></tr>
+            <tr><td style="padding: 8px;"><strong>Risk Level:</strong></td><td style="padding: 8px;"><span class="risk-badge ${riskClass}">${riskLabel}</span></td></tr>
+            <tr><td style="padding: 8px;"><strong>Status:</strong></td><td style="padding: 8px;">${isFraud ? '🚨 Fraud Detected' : '✅ Safe'}</td></tr>
+            <tr><td style="padding: 8px;"><strong>Payment Method:</strong></td><td style="padding: 8px;">${escapeHtml(paymentMethod)}</td></tr>
+        </table>
+    `;
+    
+    modal.style.display = 'block';
+    window.currentTransaction = txn;
+}
+
+// Add this helper function to prevent XSS
+function escapeHtml(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+        function closeModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+        }
+
+        function reportTransaction() {
+            if (window.currentTransaction) {
+                alert('Thank you for your report. Our team will investigate this transaction.');
+                closeModal();
+            }
+        }
+
+        // ==================== EXPORT FUNCTIONS ====================
+        function exportToCSV() {
+            if (!allTransactions || allTransactions.length === 0) {
+                showToast('❌ No transactions to export', 'error');
+                return;
+            }
+            
+            showToast('📊 Preparing CSV...', 'info');
+            
+            let csv = "Merchant,Amount,City,Risk,Status,Date\n";
+            allTransactions.forEach(t => {
+                csv += `"${t.merchant || 'Unknown'}",${t.amount || 0},"${t.city || 'Unknown'}",${t.risk || 'LOW'},${t.is_fraud ? 'FRAUD' : 'SAFE'},"${formatDate(t.date)}"\n`;
+            });
+            
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `transactions_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('✅ Data exported successfully', 'success');
+        }
+
+        function printTransactions() {
+            if (!allTransactions || allTransactions.length === 0) {
+                showToast('❌ No transactions to print', 'error');
+                return;
+            }
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Transaction Report - ${new Date().toLocaleDateString()}</title>
+                    <style>
+                        body { font-family: Arial; padding: 30px; }
+                        h1 { color: #1e3c72; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background: #1e3c72; color: white; padding: 12px; text-align: left; }
+                        td { padding: 10px; border-bottom: 1px solid #ddd; }
+                        .fraud { color: #c62828; font-weight: bold; }
+                        .safe { color: #2e7d32; }
+                        .summary { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>🛡️ Fraud Detection Report</h1>
+                    <p>Generated on: ${new Date().toLocaleString()}</p>
+                    
+                    <div class="summary">
+                        <h3>Summary</h3>
+                        <p>Total Transactions: ${allTransactions.length}</p>
+                        <p>Fraud Detected: ${allTransactions.filter(t => t.is_fraud).length}</p>
+                        <p>Fraud Rate: ${((allTransactions.filter(t => t.is_fraud).length / allTransactions.length) * 100).toFixed(1)}%</p>
+                    </div>
+                    
+                    <table>
+                        <tr>
+                            <th>Merchant</th>
+                            <th>Amount</th>
+                            <th>Location</th>
+                            <th>Risk</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                        ${allTransactions.map(t => `
+                            <tr>
+                                <td>${t.merchant || 'Unknown'}</td>
+                                <td>₹${(t.amount || 0).toLocaleString()}</td>
+                                <td>${t.city || 'Unknown'}</td>
+                                <td>${t.risk || 'LOW'}</td>
+                                <td class="${t.is_fraud ? 'fraud' : 'safe'}">${t.is_fraud ? 'FRAUD' : 'SAFE'}</td>
+                                <td>${formatDate(t.date)}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ==================== DATE FUNCTIONS ====================
+        function setTodayDate() {
+            const today = new Date();
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('todayDate').textContent = today.toLocaleDateString('en-IN', options);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            try {
+                return new Date(dateString).toLocaleString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch {
+                return dateString;
+            }
+        }
+
+        function formatTime(dateString) {
+            if (!dateString) return 'Unknown';
+            try {
+                return new Date(dateString).toLocaleTimeString('en-IN', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch {
+                return '';
+            }
+        }
+
+        function showDatePicker() {
+            const date = prompt("Enter date (YYYY-MM-DD):", new Date().toISOString().split('T')[0]);
+            if (date) {
+                filterByDate(date);
+            }
+        }
+
+        function filterByDate(date) {
+            const filtered = allTransactions.filter(t => {
+                if (!t.date) return false;
+                const txnDate = new Date(t.date).toISOString().split('T')[0];
+                return txnDate === date;
+            });
+            
+            if (filtered.length > 0) {
+                displayTransactions(filtered);
+                showToast(`✅ Found ${filtered.length} transactions for ${date}`, 'success');
+            } else {
+                showToast(`ℹ️ No transactions found for ${date}`, 'info');
+            }
+        }
+
+        // ==================== SUMMARY FUNCTION ====================
+        function showSummary() {
+            if (!allTransactions || allTransactions.length === 0) {
+                showToast('❌ No data available', 'error');
+                return;
+            }
+            
+            const total = allTransactions.length;
+            const fraud = allTransactions.filter(t => t.is_fraud).length;
+            const safe = total - fraud;
+            const totalAmount = allTransactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+            const fraudAmount = allTransactions.filter(t => t.is_fraud).reduce((sum, t) => sum + (t.amount || 0), 0);
+            
+            const summary = `
+📊 TRANSACTION SUMMARY
+═══════════════════════
+
+📈 OVERALL STATS
+   Total Transactions: ${total}
+   Safe Transactions: ${safe} (${((safe/total)*100).toFixed(1)}%)
+   Fraud Transactions: ${fraud} (${((fraud/total)*100).toFixed(1)}%)
+
+💰 AMOUNT STATS
+   Total Amount: ₹${totalAmount.toLocaleString()}
+   Fraud Amount: ₹${fraudAmount.toLocaleString()}
+   Safe Amount: ₹${(totalAmount - fraudAmount).toLocaleString()}
+
+📉 AVERAGES
+   Average Transaction: ₹${(totalAmount/total).toFixed(2)}
+   Average Fraud: ₹${(fraudAmount/(fraud || 1)).toFixed(2)}
+   Average Safe: ₹${((totalAmount - fraudAmount)/(safe || 1)).toFixed(2)}
+
+Generated: ${new Date().toLocaleString()}
+            `;
+            
+            alert(summary);
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function getRiskClass(risk) {
+            const classes = {
+                'LOW': 'low',
+                'MEDIUM': 'medium',
+                'HIGH': 'high',
+                'CRITICAL': 'critical'
+            };
+            return classes[risk] || 'low';
+        }
+
+        function updateConnectionStatus(message, color) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.innerHTML = `<i class="fas fa-circle" style="color: ${color}; font-size: 10px;"></i> ${message}`;
+        }
+
+        function handleConnectionError() {
+            updateConnectionStatus('❌ Connection Error - Using Sample Data', '#c62828');
+            
+            // Sample data
+            document.getElementById('totalTxns').textContent = '1,247';
+            document.getElementById('fraudCount').textContent = '38';
+            document.getElementById('fraudRate').textContent = '3.1%';
+            document.getElementById('activeCards').textContent = '3';
+            
+            document.getElementById('todayTxns').textContent = '24';
+            document.getElementById('todayFraud').textContent = '2';
+            document.getElementById('todayAmount').textContent = '₹84,000';
+            
+            allTransactions = [
+                { merchant: 'Amazon India', amount: 2499, city: 'Mumbai', risk: 'LOW', is_fraud: false, date: new Date().toISOString() },
+                { merchant: 'Big Bazaar', amount: 1249, city: 'Delhi', risk: 'LOW', is_fraud: false, date: new Date().toISOString() },
+                { merchant: 'Suspicious Store', amount: 45000, city: 'Dubai', risk: 'HIGH', is_fraud: true, date: new Date().toISOString() },
+                { merchant: 'Swiggy', amount: 450, city: 'Bangalore', risk: 'LOW', is_fraud: false, date: new Date().toISOString() },
+                { merchant: 'Flipkart', amount: 5499, city: 'Chennai', risk: 'MEDIUM', is_fraud: false, date: new Date().toISOString() }
+            ];
+            
+            displayTransactions(allTransactions);
+            updateRiskMeter(allTransactions);
+            document.getElementById('transactionCount').textContent = allTransactions.length + ' transactions';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            
+            toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Dashboard</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f2f5; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Dashboard</h1>
+        
+        <div class="card">
+            <h3>Step 1: API Connection Test</h3>
+            <button onclick="testAPI()">Test API Connection</button>
+            <div id="apiResult">Not tested</div>
+        </div>
+        
+        <div class="card">
+            <h3>Step 2: User Data Test</h3>
+            <button onclick="testUserData()">Load User Data</button>
+            <div id="userResult">Not tested</div>
+        </div>
+        
+        <div class="card">
+            <h3>Step 3: Transactions Test</h3>
+            <button onclick="testTransactions()">Load Transactions</button>
+            <div id="txnResult">Not tested</div>
+        </div>
+        
+        <div class="card">
+            <h3>Console Output</h3>
+            <pre id="console">Ready...</pre>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        const USER_ID = 'USER_TEST_002';
+        
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            console.innerHTML += `[${timestamp}] ${message}\n`;
+            console.scrollTop = console.scrollHeight;
+            console.log(`[${type}] ${message}`);
+        }
+        
+        async function testAPI() {
+            log('Testing API connection...');
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                const data = await response.json();
+                document.getElementById('apiResult').innerHTML = 
+                    `<span class="success">✅ API Connected: ${JSON.stringify(data)}</span>`;
+                log('✅ API connection successful');
+            } catch (error) {
+                document.getElementById('apiResult').innerHTML = 
+                    `<span class="error">❌ API Error: ${error.message}</span>`;
+                log(`❌ API connection failed: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testUserData() {
+            log('Testing user data...');
+            try {
+                const response = await fetch(`${API_BASE}/user/${USER_ID}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('userResult').innerHTML = 
+                        `<span class="success">✅ User found: ${data.user?.name || 'Unknown'}</span>`;
+                    log(`✅ User data: ${JSON.stringify(data)}`);
+                } else {
+                    document.getElementById('userResult').innerHTML = 
+                        `<span class="error">❌ User not found (${response.status})</span>`;
+                    log(`❌ User error: ${response.status}`);
+                }
+            } catch (error) {
+                document.getElementById('userResult').innerHTML = 
+                    `<span class="error">❌ Error: ${error.message}</span>`;
+                log(`❌ User error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testTransactions() {
+            log('Testing transactions...');
+            try {
+                const response = await fetch(`${API_BASE}/dashboard/transactions/recent/${USER_ID}?limit=5`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('txnResult').innerHTML = 
+                        `<span class="success">✅ Found ${data.transactions?.length || 0} transactions</span>`;
+                    log(`✅ Transactions: ${JSON.stringify(data)}`);
+                } else {
+                    document.getElementById('txnResult').innerHTML = 
+                        `<span class="error">❌ No transactions (${response.status})</span>`;
+                    log(`❌ Transactions error: ${response.status}`);
+                }
+            } catch (error) {
+                document.getElementById('txnResult').innerHTML = 
+                    `<span class="error">❌ Error: ${error.message}</span>`;
+                log(`❌ Transactions error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run API test on load
+        window.onload = function() {
+            log('Debug page loaded');
+            testAPI();
+        };
+    </script>
+</body>
+</html>

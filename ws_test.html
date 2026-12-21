@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f2f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #333; }
+        #status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .connected { background: #d4edda; color: #155724; }
+        .disconnected { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        #messages { height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-top: 20px; }
+        .message { padding: 5px; border-bottom: 1px solid #eee; }
+        .timestamp { color: #666; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 WebSocket Connection Test</h1>
+        
+        <div id="status" class="disconnected">
+            Disconnected - Click Connect
+        </div>
+        
+        <button onclick="connect()">Connect</button>
+        <button onclick="disconnect()">Disconnect</button>
+        <button onclick="sendPing()">Send Ping</button>
+        
+        <h3>Messages:</h3>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        
+        function connect() {
+            const status = document.getElementById('status');
+            const messages = document.getElementById('messages');
+            
+            try {
+                ws = new WebSocket('ws://localhost:8000/ws');
+                
+                ws.onopen = function() {
+                    status.className = 'connected';
+                    status.innerHTML = '✅ Connected to server';
+                    addMessage('System', 'Connected to WebSocket server');
+                };
+                
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    addMessage('Server', JSON.stringify(data, null, 2));
+                };
+                
+                ws.onclose = function() {
+                    status.className = 'disconnected';
+                    status.innerHTML = '❌ Disconnected from server';
+                    addMessage('System', 'Disconnected from server');
+                };
+                
+                ws.onerror = function(error) {
+                    addMessage('Error', 'WebSocket error: ' + JSON.stringify(error));
+                };
+                
+            } catch (error) {
+                addMessage('Error', 'Connection failed: ' + error);
+            }
+        }
+        
+        function disconnect() {
+            if (ws) {
+                ws.close();
+            }
+        }
+        
+        function sendPing() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'ping',
+                    timestamp: new Date().toISOString()
+                }));
+                addMessage('Client', 'Sent ping');
+            } else {
+                addMessage('Error', 'Not connected to server');
+            }
+        }
+        
+        function addMessage(sender, content) {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = 'message';
+            div.innerHTML = `
+                <span class="timestamp">${new Date().toLocaleTimeString()}</span>
+                <strong>${sender}:</strong> ${content}
+            `;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
